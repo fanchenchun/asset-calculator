@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>財務自由計算機 | Financial Freedom Calculator</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Base layout adjustments for new structure */
+        .app-container {
+            max-width: 1400px;
+        }
+
+        .dashboard {
+            grid-template-columns: 1.2fr 0.8fr;
+        }
+
+        @media (max-width: 1100px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="main-header">
+            <button id="btn-reset" class="btn-ghost" title="重置所有數據 (Reset)">
+                <i data-lucide="rotate-ccw"></i>
+            </button>
+            <div class="logo">
+                <i data-lucide="trending-up" class="logo-icon"></i>
+                <h1>財務自由<span>計算機</span></h1>
+            </div>
+            <p class="subtitle">階層式資產配置與 Yahoo Finance 連線</p>
+        </header>
+
+        <main class="dashboard">
+            <!-- Left Column: Inputs -->
+            <section class="input-section">
+                <div class="section-header">
+                    <i data-lucide="layout-grid"></i>
+                    <h2>資產配置 (Assets)</h2>
+                </div>
+
+                <div id="assets-container">
+                    <!-- Hierarchical Asset Groups will be injected here -->
+                </div>
+
+                <div style="padding: 0 10px;">
+                    <button class="btn-add" id="btn-add-asset">
+                        <i data-lucide="plus"></i> 新增資產類別 (Group)
+                    </button>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="glass-panel" style="padding: 20px;">
+                    <div class="section-header">
+                        <i data-lucide="credit-card"></i>
+                        <h2>負債 (Liabilities)</h2>
+                    </div>
+                    <div class="input-group" id="liabilities-container">
+                        <!-- Dynamic Liability Inputs -->
+                    </div>
+                    <button class="btn-add" id="btn-add-liability">
+                        <i data-lucide="plus"></i> 新增負債項目
+                    </button>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="glass-panel" style="padding: 20px;">
+                    <div class="section-header">
+                        <i data-lucide="coins"></i>
+                        <h2>年度收支 (Annual)</h2>
+                    </div>
+                    <div class="input-row">
+                        <label>年度預估總支出 (TWD)</label>
+                        <div class="currency-input">
+                            <span>$</span>
+                            <input type="text" id="annual-expense" value="600,000">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Results & Charts -->
+            <section class="results-section">
+                <!-- Key Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="card glass-panel metric-card">
+                        <h3>淨資產 (Net Worth)</h3>
+                        <div class="value" id="val-net-worth">$0</div>
+                    </div>
+                    <div class="card glass-panel metric-card">
+                        <h3>FIRE 目標 (Target)</h3>
+                        <div class="value" id="val-fire-target">$0</div>
+                        <small>基於 4% 法則 (25倍年支)</small>
+                    </div>
+                    <div class="card glass-panel metric-card highlight">
+                        <h3>達成率 (Progress)</h3>
+                        <div class="value giant" id="val-progress">0%</div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-container glass-panel">
+                    <h2>資產分佈 (TWD)</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="assetsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-container glass-panel" style="margin-top: 24px;">
+                    <h2>淨資產歷史趨勢 (Net Worth History)</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="historyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Usage Info -->
+                <div class="glass-panel"
+                    style="margin-top: 24px; font-size: 0.85rem; color: hsla(0, 0%, 100%, 0.6); line-height: 1.6;">
+                    <h3 style="color: hsl(var(--primary)); margin-bottom: 8px; font-size: 1rem;">
+                        <i data-lucide="info" style="width: 16px; height: 16px; vertical-align: middle;"></i> 使用說明
+                    </h3>
+                    <ul>
+                        <li>點擊 ↺ 圖標從 Yahoo Finance 抓取即時價格。</li>
+                        <li>台股代號只需輸入 4 位數（如 2330），系統會自動處理。</li>
+                        <li>美股/債券資產若以美元計價，將自動依匯率換算為 TWD。</li>
+                        <li>請確保本地 Python 後端 <code>server.py</code> 正在運行中。</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
